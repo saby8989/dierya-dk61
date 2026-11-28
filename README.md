@@ -1,8 +1,8 @@
 # DK61 Lighting
 
-A small Windows app for setting the lighting on a Dierya DK61 keyboard, written
-because I couldn't find software that supported mine. Written in Python, with an
-HTML interface.
+A Windows desktop app for setting the lighting on a Dierya DK61 keyboard, written
+because I couldn't find software that supported mine. Built with Python, with an
+interface made in HTML, CSS and JavaScript.
 
 This is an unofficial hobby project. It is not affiliated with Dierya.
 
