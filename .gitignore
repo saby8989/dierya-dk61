@@ -1,0 +1,6 @@
+# Python's generated files
+__pycache__/
+*.pyc
+
+# Early one-off test script, replaced by: python -m dk61 info
+probe.ps1
