@@ -33,6 +33,8 @@ class ProtocolTests(unittest.TestCase):
         expected = {(1, s, 0) for s in (1, 8, 9)}
         expected |= {(c, n, 0) for c in (0x0B, 0x27) for n in layers}
         expected |= {(0x21, n, 6) for n in layers}
+        expected |= {(0x21, n, 1) for n in (2, 3, 4)}    # keys: never the base
+        # 0x22 is absent because it is refused without a safe key table.
         self.assertEqual(built, expected)
 
     def test_clear_packet(self):

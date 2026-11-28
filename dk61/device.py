@@ -131,9 +131,10 @@ class Keyboard:
 
     def identify(self):
         """Read the IDs and unlock changes only for the expected model."""
-        self._info(p.INFO_INIT_BUFFERS)    # must be first
+        buffers = self._info(p.INFO_INIT_BUFFERS)    # must be first
         firmware, minor, major = struct.unpack_from("<IBB", self._info(p.INFO_FIRMWARE))
         model, = struct.unpack_from("<I", self._info(p.INFO_MODEL))
         self.verified = model == EXPECTED_MODEL_ID
         return {"model_id": model, "firmware_id": firmware,
-                "version": f"{major}.{minor}", "supported": self.verified}
+                "version": f"{major}.{minor}", "supported": self.verified,
+                "key_slots": buffers[0] * buffers[1]}    # size of a key table

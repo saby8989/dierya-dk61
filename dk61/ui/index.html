@@ -7,9 +7,13 @@
   <title>DK61 Lighting</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body data-mode="static">
+<body data-mode="static" data-view="lighting">
   <header class="topbar">
     <h1>DK61 Lighting</h1>
+    <div id="views" class="segments views" role="group" aria-label="What to change">
+      <button type="button" data-view="lighting" aria-pressed="true">Lighting</button>
+      <button type="button" data-view="keys" aria-pressed="false">Keys</button>
+    </div>
     <button id="device" class="device" type="button" title="Check the connection again">
       <span class="dot"></span>
       <span id="device-text">Looking for your keyboard</span>
@@ -24,8 +28,11 @@
   <main class="stage">
     <div id="modes" class="segments modes" role="group" aria-label="Lighting mode">
       <button type="button" data-mode="static" aria-pressed="true">Static</button>
-      <button type="button" data-mode="breathing" aria-pressed="false">Breathing</button>
-      <button type="button" data-mode="rainbow" aria-pressed="false">Rainbow</button>
+    </div>
+    <div id="layers" class="segments modes layers" role="group" aria-label="Keyboard layer">
+      <button type="button" data-layer="1" aria-pressed="true">Layer 1</button>
+      <button type="button" data-layer="2" aria-pressed="false">Layer 2</button>
+      <button type="button" data-layer="3" aria-pressed="false">Layer 3</button>
     </div>
     <div class="board-space">
       <div class="board">
@@ -41,6 +48,7 @@
       <span class="hint">Drag to select. Ctrl+click adds or removes.</span>
       <span id="effect-note" class="effect-note" hidden></span>
     </div>
+    <p id="layer-note" class="layer-note"></p>
   </main>
 
   <section class="studio" aria-label="Color">
@@ -54,7 +62,13 @@
     </div>
 
     <div class="values">
-      <h2>Color</h2>
+      <div class="values-head">
+        <h2>Color</h2>
+        <div id="slots" class="segments slots" role="group" aria-label="Which color to edit">
+          <button type="button" data-slot="1" aria-pressed="true">Color 1</button>
+          <button type="button" data-slot="2" aria-pressed="false">Color 2</button>
+        </div>
+      </div>
       <div class="hexrow">
         <span id="chip" class="chip"></span>
         <label class="hexfield">
@@ -70,13 +84,90 @@
       <button id="rainbow" class="button wide" type="button">
         <span class="spectrum"></span>Still rainbow across keys
       </button>
+      <div class="gradient-row">
+        <button id="gradient" class="button wide" type="button">Gradient: color 1 to 2</button>
+        <select id="gradient-direction" aria-label="Gradient direction">
+          <option value="horizontal">Across</option>
+          <option value="vertical">Down</option>
+          <option value="radial">Outward</option>
+        </select>
+      </div>
       <button id="off" class="button wide" type="button">Turn off selected keys</button>
+    </div>
+
+    <div id="fx" class="fx" hidden>
+      <h2>Effect settings</h2>
+      <label class="setting" data-setting="speed">
+        <span>Speed</span>
+        <span class="slider"><i>Slow</i><input id="fx-speed" type="range" min="1" max="10"><i>Fast</i></span>
+      </label>
+      <label class="setting" data-setting="paint">
+        <span>Colors</span>
+        <select id="fx-paint">
+          <option value="one">One color</option>
+          <option value="gradient">Two-color gradient</option>
+          <option value="design">My Static design</option>
+        </select>
+      </label>
+      <div class="setting" data-setting="direction">
+        <span>Direction</span>
+        <span class="direction">
+          <select id="fx-direction" aria-label="Direction">
+            <option value="horizontal">Left to right</option>
+            <option value="vertical">Top to bottom</option>
+            <option value="radial">Center outward</option>
+          </select>
+          <label data-setting="reverse"><input id="fx-reverse" type="checkbox">Reverse</label>
+        </span>
+      </div>
+      <label class="setting" data-setting="size">
+        <span>Rainbow size</span>
+        <span class="slider"><i>Wide</i><input id="fx-size" type="range" min="1" max="8"><i>Tight</i></span>
+      </label>
+      <label class="setting" data-setting="width">
+        <span>Band width</span>
+        <span class="slider"><i>Thin</i><input id="fx-width" type="range" min="1" max="6"><i>Wide</i></span>
+      </label>
+      <label class="setting" data-setting="density">
+        <span>Keys lit</span>
+        <span class="slider"><i>Few</i><input id="fx-density" type="range" min="1" max="5"><i>Many</i></span>
+      </label>
+    </div>
+  </section>
+
+  <section class="remap" aria-label="Change keys">
+    <div class="remap-edit">
+      <h2 id="remap-title">Pick a key</h2>
+      <label class="field">
+        <span>What it does</span>
+        <select id="action" disabled></select>
+      </label>
+      <fieldset id="mods" class="mods" disabled>
+        <legend>Hold at the same time</legend>
+        <label><input type="checkbox" value="ctrl">Ctrl</label>
+        <label><input type="checkbox" value="shift">Shift</label>
+        <label><input type="checkbox" value="alt">Alt</label>
+        <label><input type="checkbox" value="win">Win</label>
+      </fieldset>
+    </div>
+
+    <div class="remap-list">
+      <h2 id="changes-title">Changes on Layer 1</h2>
+      <p id="no-changes" class="muted">None. Every key on this layer does what is built into the keyboard.</p>
+      <ul id="changes"></ul>
+    </div>
+
+    <div class="remap-notes">
+      <h2>Before you apply</h2>
+      <p class="muted">Apply replaces all the normal keys on this layer, including any set up with other software. The app can't read them first.</p>
+      <p class="muted">The base layer, the Fn key and the Fn combinations are not changed.</p>
     </div>
   </section>
 
   <footer class="applybar">
     <p id="status" class="status" role="status"></p>
     <span id="pending" class="pending" hidden>Not on the keyboard yet</span>
+    <button id="reset" class="button reset" type="button">Reset layer</button>
     <button id="apply" class="apply" type="button">Apply to keyboard</button>
   </footer>
 

@@ -188,27 +188,19 @@ h2 { font: 600 15px var(--display); margin-bottom: 12px; }
 
 /* ---- effects ---- */
 .modes { align-self: center; flex: none; }
-.modes button { min-width: 104px; }
+.modes button { min-width: 80px; white-space: nowrap; }
+#modes button { min-width: 0; padding-left: 11px; padding-right: 11px; }
 .segments button[aria-pressed="true"] { background: var(--ink); color: #17181a; }
 .effect-note { color: var(--muted); min-height: 34px; display: flex; align-items: center; text-align: center; }
+.effect-note[data-tone="bad"] { color: var(--bad); }
 body:not([data-mode="static"]) .selection > :not(.effect-note) { display: none; }
-body:not([data-mode="static"]) .fills,
-body[data-mode="rainbow"] .picker,
-body[data-mode="rainbow"] .values { opacity: .3; }
+.studio[data-color="no"] :is(.picker, .values) { opacity: .3; }
 body:not([data-mode="static"]) .key:hover .cap { background: linear-gradient(#34363c, #26282d); }
-
-/* On-screen previews only suggest the effect; the keyboard sets its own timing. */
-@media (prefers-reduced-motion: no-preference) {
-  body[data-mode="breathing"] .keyarea { animation: breathe 4s ease-in-out infinite; }
-  body[data-mode="rainbow"] .keyarea { animation: cycle 6s linear infinite; }
-}
-@keyframes breathe { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
-@keyframes cycle { to { filter: hue-rotate(360deg); } }
 
 /* ---- colour studio ---- */
 .studio {
   display: grid;
-  grid-template-columns: minmax(240px, 1.2fr) minmax(300px, 1fr) minmax(230px, .8fr);
+  grid-template-columns: minmax(200px, 1.1fr) minmax(290px, 1fr) minmax(300px, 1fr);
   gap: 32px;
   padding: 20px 24px;
   background: var(--surface);
@@ -267,6 +259,27 @@ body:not([data-mode="static"]) .key:hover .cap { background: linear-gradient(#34
 .swatch { height: 32px; border-radius: 6px; border: 1px solid rgb(255 255 255 / .18); }
 .swatch:hover { border-color: #fff; }
 
+.values-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.values-head h2 { margin: 0; }
+.slots button { padding: 2px 10px; font-size: 13px; }
+.gradient-row { display: flex; gap: 8px; margin-bottom: 8px; }
+.gradient-row .wide { flex: 1; margin: 0; }
+.fills select, .fx select {
+  font: inherit; color: var(--ink); padding: 4px 8px;
+  background: var(--shell); border: 1px solid var(--line); border-radius: 6px;
+}
+.fx { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.fx h2 { margin: 0; }
+.setting { display: grid; grid-template-columns: 82px minmax(0, 1fr); align-items: center; gap: 8px; min-height: 30px; }
+.setting > span:first-child { color: var(--muted); font-size: 13px; }
+.slider { display: flex; align-items: center; gap: 6px; }
+.slider i { font-style: normal; font-size: 11px; color: var(--muted); width: 30px; }
+.slider input { flex: 1; min-width: 0; accent-color: var(--ink); }
+.direction { display: flex; align-items: center; gap: 8px; }
+.direction select { flex: 1; min-width: 0; }
+.direction label { display: flex; align-items: center; gap: 4px; font-size: 13px; }
+.direction input { accent-color: var(--ink); }
+
 .fills { display: flex; flex-direction: column; }
 .wide { display: flex; align-items: center; gap: 10px; text-align: left; margin-bottom: 8px; min-height: 40px; }
 .spectrum {
@@ -315,17 +328,70 @@ body:not([data-mode="static"]) .key:hover .cap { background: linear-gradient(#34
 }
 .apply:hover:not(:disabled) { background: #fff; }
 
+/* ---- key remapping ---- */
+body[data-view="lighting"] :is(.layers, .layer-note, .remap, .reset),
+body[data-view="keys"] :is(#modes, .selection, .studio) { display: none; }
+body[data-view="keys"] .keyarea { animation: none; }
+body[data-view="keys"] .key::before { display: none; }
+body[data-view="keys"] .key:hover .cap { background: linear-gradient(#3e4148, #2e3036); }
+body[data-view="keys"] .key[aria-pressed="true"] .cap { border-color: var(--good); box-shadow: 0 0 0 2px var(--good); }
+body[data-view="keys"] .key.changed .cap {
+  background: var(--ink); color: #17181a; align-content: center; overflow: hidden;
+}
+.key.changed .cap small { font-size: max(8px, .85cqw); opacity: .65; line-height: 1.1; }
+.key.changed .cap b {
+  font-size: max(9px, 1.05cqw); line-height: 1.1; text-align: center;
+  padding: 0 1px; overflow-wrap: break-word;
+}
+.views button { padding: 6px 16px; }
+.layer-note {
+  color: var(--muted); text-align: center; min-height: 34px;
+  display: flex; align-items: center; justify-content: center;
+}
+.remap {
+  display: grid;
+  grid-template-columns: minmax(280px, 1.1fr) minmax(300px, 1.2fr) minmax(230px, .8fr);
+  gap: 32px;
+  padding: 20px 24px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  min-height: 0;
+}
+.remap > div { min-height: 0; }
+.muted { color: var(--muted); font-size: 13px; }
+.remap-notes p + p { margin-top: 10px; }
+.field { display: block; margin-bottom: 14px; }
+.field span, .mods legend { display: block; color: var(--muted); font-size: 13px; margin-bottom: 6px; }
+.field select {
+  width: 100%; padding: 9px 10px; font: inherit; color: var(--ink);
+  background: var(--shell); border: 1px solid var(--line); border-radius: 6px;
+}
+.field select:disabled, .mods:disabled { opacity: .45; }
+.mods { border: 0; display: flex; gap: 16px; flex-wrap: wrap; }
+.mods label { display: flex; align-items: center; gap: 6px; }
+.mods input { accent-color: var(--ink); width: 16px; height: 16px; }
+.remap-list { display: flex; flex-direction: column; }
+.remap-list ul { list-style: none; overflow-y: auto; min-height: 0; }
+.remap-list li {
+  display: flex; align-items: center; gap: 10px;
+  padding: 4px 0; border-bottom: 1px solid var(--line);
+}
+.remap-list li .change { flex: 1; text-align: left; padding: 3px 0; }
+.remap-list li .button { padding: 3px 10px; font-size: 13px; }
+.reset[data-armed="true"] { border-color: var(--bad); color: var(--bad); }
+
 @media (max-height: 700px) {
   body { grid-template-rows: 56px minmax(0, 1fr) 192px 60px; }
   .stage { padding: 10px 24px; gap: 10px; }
-  .studio { padding-top: 14px; padding-bottom: 14px; }
+  .studio, .remap { padding-top: 14px; padding-bottom: 14px; }
   h2 { margin-bottom: 8px; }
   .hexrow { margin-bottom: 10px; }
 }
 
 @media (max-width: 1100px) {
   .hint { display: none; }
-  .studio { gap: 22px; }
+  .studio, .remap { gap: 22px; }
+  .topbar { gap: 12px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

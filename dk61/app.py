@@ -7,7 +7,7 @@ from .bridge import Bridge
 
 # Also correct inside the .exe, where PyInstaller unpacks ui/ beside this module.
 PAGE = Path(__file__).resolve().parent / "ui" / "index.html"
-FILE_TYPES = ("DK61 design (*.json)",)
+FILE_TYPES = ("DK61 file (*.json)",)
 
 
 def create_window(bridge, **options):
@@ -19,10 +19,11 @@ def create_window(bridge, **options):
                                    js_api=bridge, **options)
 
     def dialog(kind):
-        if kind == "save":
+        if kind.startswith("save"):
+            names = {"save-keys": "my-keys.json", "save-effect": "my-effect.json"}
+            name = names.get(kind, "my-design.json")
             result = window.create_file_dialog(
-                webview.FileDialog.SAVE, save_filename="my-design.json",
-                file_types=FILE_TYPES)
+                webview.FileDialog.SAVE, save_filename=name, file_types=FILE_TYPES)
         else:
             result = window.create_file_dialog(
                 webview.FileDialog.OPEN, file_types=FILE_TYPES)

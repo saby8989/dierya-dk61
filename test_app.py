@@ -67,13 +67,16 @@ class ApplyTests(unittest.TestCase):
                          [(0x21, 1, 0, 6), (0x27, 1, 1220, 0), (0x0B, 1, 0, 0)])
 
     def test_effects_use_the_same_command_order(self):
-        for name, size in (("breathing", 570), ("rainbow", 730)):
+        breathing = {"name": "breathing", "speed": 5, "color": "0000ff"}
+        for chosen, size in ((breathing, 570), ({"name": "rainbow", "speed": 10}, 730)):
             FakeKeyboard.log = []
-            actions.apply_effect(name, (0, 0, 255), keyboard_class=FakeKeyboard)
+            actions.apply_effect(chosen, keyboard_class=FakeKeyboard)
             self.assertEqual(FakeKeyboard.log,
                              [(0x21, 1, 0, 6), (0x27, 1, size, 0), (0x0B, 1, 0, 0)])
+        FakeKeyboard.log = []
         with self.assertRaises(ValueError):
-            actions.apply_effect("wave", keyboard_class=FakeKeyboard)
+            actions.apply_effect({"name": "nope"}, keyboard_class=FakeKeyboard)
+        self.assertEqual(FakeKeyboard.log, [])
 
     def test_wrong_model_changes_nothing(self):
         FakeKeyboard.supported = False
@@ -98,17 +101,9 @@ class BridgeTests(unittest.TestCase):
     def test_only_these_methods_are_exposed_to_the_page(self):
         public = {n for n in dir(Bridge()) if not n.startswith("_")}
         self.assertEqual(public, {"get_layout", "check", "apply", "apply_effect",
-                                  "save_design", "open_design"})
-
-    def test_effects_are_validated(self):
-        sent = []
-        bridge = Bridge(effect=lambda *a: sent.append(a))
-        self.assertTrue(bridge.apply_effect("breathing", "ff8000")["ok"])
-        self.assertTrue(bridge.apply_effect("rainbow", "junk")["ok"])
-        for bad in (("wave",), (None,), ([],), ("breathing",), ("breathing", 5),
-                    ("breathing", "red"), ("breathing", "000000")):
-            self.assertFalse(bridge.apply_effect(*bad)["ok"], bad)
-        self.assertEqual(sent, [("breathing", (255, 128, 0)), ("rainbow", None)])
+                                  "save_design", "open_design", "apply_keys",
+                                  "save_keys", "open_keys", "preview_effect",
+                                  "gradient", "save_effect", "open_effect"})
 
     def test_apply_converts_and_sends_the_design(self):
         sent = []

@@ -31,6 +31,17 @@ def keys():
 
 KEY_COUNT = sum(len(row) for row in ROWS)
 
+# Each key's LogicCode (its place in a key table), listed by LocationCode. The
+# numbers are from GK6X's keymap.js for model 656801823.
+LOGIC_CODES = [
+    47, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 51, 52, 48,
+    49, 26, 32, 14, 27, 29, 34, 30, 18, 24, 25, 53, 54, 55,
+    62, 10, 28, 13, 15, 16, 17, 19, 20, 21, 56, 57, 46,
+    3, 35, 33, 12, 31, 11, 23, 22, 59, 60, 61, 7,
+    2, 5, 4, 50, 8, 1, 6, 0,
+]
+FN_LOCATION = KEY_COUNT - 1
+
 
 def _where(test):
     return [location for location, label, *_ in keys() if test(label)]

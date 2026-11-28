@@ -7,8 +7,8 @@ never raise.
 """
 import threading
 
-from . import guide, layout, lighting, presets
-from .actions import EFFECTS, apply_effect, apply_lighting, check_connection
+from . import effects, guide, keycodes, keymap, layout, lighting, presets
+from .actions import apply_effect, apply_keys, apply_lighting, check_connection
 
 
 def _wire(colors):
@@ -21,11 +21,13 @@ def _failure(message, **extra):
 
 class Bridge:
     def __init__(self, apply=apply_lighting, check=check_connection, dialog=None,
-                 effect=apply_effect):
+                 effect=apply_effect, remap=apply_keys):
         self._apply = apply
         self._effect = effect
+        self._remap = remap
         self._check = check
-        self._dialog = dialog        # dialog("open" | "save") -> path or None
+        # dialog("open" | "save", plus "-keys" or "-effect") -> path or None
+        self._dialog = dialog
         self._device = threading.Lock()    # one keyboard job at a time
 
     def get_layout(self):
@@ -33,6 +35,13 @@ class Bridge:
             "keys": [{"id": i, "label": label, "x": x, "row": row, "width": width}
                      for i, label, x, row, width in layout.keys()],
             "groups": layout.GROUPS,
+            "effects": effects.catalog(),
+            "fn": layout.FN_LOCATION,
+            "actions": [
+                {"title": title, "combines": combines,
+                 "items": [{"id": action, "label": label}
+                           for action, label, _ in entries]}
+                for title, combines, entries in keycodes.GROUPS],
             "guide": {"note": guide.NOTE, "sources": guide.SOURCES,
                       "sections": guide.SECTIONS},
         }
@@ -57,19 +66,80 @@ class Bridge:
             return _failure(str(error))
         return self._send(self._apply, design)
 
-    def apply_effect(self, name, color=None):
-        """Send an animation. Only breathing takes a color ("rrggbb")."""
-        if not isinstance(name, str) or name not in EFFECTS:
-            return _failure("unknown effect")
-        rgb = None
-        if name == "breathing":
-            try:
-                rgb = lighting.parse_color(color)
-            except (ValueError, TypeError, AttributeError):
-                return _failure("breathing needs a color")
-            if rgb == (0, 0, 0):
-                return _failure("pick a color other than black")
-        return self._send(self._effect, name, rgb)
+    def apply_effect(self, spec):
+        """Send an animation to the base layer."""
+        try:
+            effects.payload(spec)    # fails before the keyboard is touched
+        except ValueError as error:
+            return _failure(str(error))
+        return self._send(self._effect, spec)
+
+    def preview_effect(self, spec):
+        """What to draw for an animation. Changes nothing."""
+        try:
+            return {"ok": True, **effects.preview(spec)}
+        except ValueError as error:
+            return _failure(str(error))
+
+    def gradient(self, first, second, direction):
+        """Colors blending first into second across the keys. Changes nothing."""
+        try:
+            colors = lighting.gradient_colors(
+                lighting.parse_color(first), lighting.parse_color(second), direction)
+            return {"ok": True, "colors": _wire(colors)}
+        except (ValueError, TypeError, AttributeError) as error:
+            return _failure(str(error))
+
+    def save_effect(self, spec):
+        try:
+            effects.parse(spec)
+            path = self._dialog("save-effect")
+            if not path:
+                return _failure("", cancelled=True)
+            effects.save(path, spec)
+            return {"ok": True}
+        except Exception as error:
+            return _failure(str(error))
+
+    def open_effect(self):
+        try:
+            path = self._dialog("open-effect")
+            if not path:
+                return _failure("", cancelled=True)
+            return {"ok": True, "effect": effects.load(path)}
+        except Exception as error:
+            return _failure(str(error))
+
+    def apply_keys(self, layer, changes):
+        """Replace the keys on layer 1, 2 or 3. An empty change list resets it."""
+        if type(layer) is not int or layer not in keymap.LAYERS:
+            return _failure("keys can only be changed on layers 1 to 3")
+        try:
+            remaps = keymap.parse_layer(changes)
+        except ValueError as error:
+            return _failure(str(error))
+        return self._send(self._remap, layer, remaps)
+
+    def save_keys(self, layers):
+        try:
+            parsed = keymap.parse_layers(layers)
+            path = self._dialog("save-keys")
+            if not path:
+                return _failure("", cancelled=True)
+            keymap.save(path, parsed)
+            return {"ok": True}
+        except Exception as error:
+            return _failure(str(error))
+
+    def open_keys(self):
+        try:
+            path = self._dialog("open-keys")
+            if not path:
+                return _failure("", cancelled=True)
+            return {"ok": True, "layers": {
+                str(n): keymap.wire_layer(r) for n, r in keymap.load(path).items()}}
+        except Exception as error:
+            return _failure(str(error))
 
     def _send(self, function, *args):
         if not self._device.acquire(blocking=False):

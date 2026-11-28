@@ -13,9 +13,17 @@ This is an unofficial hobby project. It is not affiliated with Dierya.
 ## Features
 
 - Color every key the same, or give keys their own colors
-- Breathing and rainbow animations that the keyboard runs by itself
+- Animations the keyboard runs by itself: breathing and a rainbow mix, plus wave,
+  color shift, sweep, scanner, fill, twinkle and a breathing version of your own
+  design
+- Settings for speed, direction and size, two-color gradients, and a preview
+- Save and open effect settings
 - Save and open your color designs
 - A searchable guide to the `Fn` key combinations
+- Change what keys do on layers 1-3
+
+The v0.1.0 download has only the static, breathing and rainbow lighting. Build
+from source for the other animations, gradients and key changes.
 
 ## Will it work with my keyboard?
 
@@ -30,8 +38,9 @@ It has only been tried on one keyboard:
 Other keyboards sold as "DK61" can use completely different hardware. The app
 reads the model ID first and refuses to change anything if it doesn't match.
 
-**Use at your own risk.** The keyboard's lighting can't be read back, so the app
-can't back it up, and applying a design replaces the base layer's lighting.
+**Use at your own risk.** The keyboard's lighting and keys can't be read back, so
+the app can't back them up. Applying a design replaces the base layer's lighting,
+and applying key changes replaces all the normal keys on that layer.
 
 ## Getting started
 
@@ -46,12 +55,29 @@ The exe is not signed, so Windows may warn you before opening it.
 
 ## Using it
 
-Choose **Static** to select keys and color them, or **Breathing** or **Rainbow**
-for an animation. In Static mode, click or drag to select keys, `Ctrl`+click to
-add or remove one, and right-click a key to copy its color.
+Choose **Static** to select keys and color them, or pick an animation. In Static
+mode, click or drag to select keys, `Ctrl`+click to add or remove one, and
+right-click a key to copy its color. **Gradient** blends color 1 into color 2.
+
+Each animation shows its own settings. Sweep, Scanner, Fill and Twinkle can use
+one color, a two-color gradient, or the design you painted in Static mode. The
+keyboard turns keys on and off for these, so a gradient stays in place while the
+light moves over it. Wave and the other color-cycling effects go through the whole
+rainbow; a gradient in your own colors can't move by itself. The preview is an
+estimate, especially its speed.
+
+An animation can use at most 22 colors, which matters if you animate a design with
+many different colors.
 
 Click **Apply to keyboard**. The lights go off, so **press `Fn+]` once** to show
 the result.
+
+To change keys, open the **Keys** tab and pick layer 1, 2 or 3. Click a key,
+choose what it does, then click **Apply to keyboard**. The choices are another key,
+a shortcut such as `Ctrl+C`, a media or app action, a mouse click, or nothing. The
+keyboard switches to that layer, so its lights may look different. **Reset layer**
+asks the keyboard to use its built-in keys on that layer again. **Save keys** keeps
+all three layers in a file.
 
 **Key guide** lists the `Fn` combinations. It is not the printed manual (none
 could be found for this version), and each entry says where it comes from.
@@ -99,15 +125,29 @@ testing with the keyboard.
 | One color on every key (base layer) | Confirmed on the keyboard |
 | Different colors per key (base layer) | Confirmed on the keyboard with `W`, `A`, `S` and `D` |
 | Lighting on layers 1-3 | A test on layer 3 showed nothing |
-| Breathing animation | Confirmed on the keyboard in blue; other colors use the same format |
-| Rainbow animation | Confirmed on the keyboard |
-| Effect speed settings, custom animations, key remapping, macros | Not built |
+| Breathing animation | Confirmed on the keyboard in blue at the default speed |
+| Rainbow mix | Confirmed on the keyboard at the default speed |
+| Wave, left to right | Confirmed on the keyboard at the default speed and size |
+| Sweep, left to right, one color | Confirmed on the keyboard at the default speed and width |
+| Color shift, Scanner, Fill, Twinkle, Breathe design | Not tried; built from the same parts |
+| Gradient or painted colors in animations, other directions and settings | Not tried |
+| Changing a key on layer 1 | Confirmed on the keyboard: `Caps Lock` typed `x` on layer 1 only |
+| Changing keys on layers 2 and 3 | Uses the same format; not tried |
+| Shortcuts, media actions and mouse clicks | Not tried |
+| Reset layer | Sent without errors; its effect has not been checked |
+| Drawing your own animation frames, live effects from the PC | Not built |
+| Base layer or `Fn` remapping, macros | Not built |
 
 ## Safety
 
-`dk61/protocol.py` only allows reading the IDs, switching layers, and clearing or
-writing lighting. Everything else is blocked, including the commands for firmware
-updates, restarting into the bootloader and changing the USB identity.
+`dk61/protocol.py` only allows reading the IDs, switching layers, clearing or
+writing lighting, and clearing or writing the normal keys on layers 1-3.
+Everything else is blocked, including the commands for firmware updates,
+restarting into the bootloader and changing the USB identity.
+
+Key writes are checked value by value against the list in `dk61/keycodes.py`.
+Layer-switching, Bluetooth and macro values are not on it, and the `Fn` key can't
+be changed. The base layer's keys and the `Fn` combinations are never written.
 
 ## Tests
 
@@ -136,4 +176,5 @@ The code in this repo is released under the [MIT license](LICENSE).
 The license does not cover third-party material. GK6X's license excludes its
 keyboard data files, which it describes as another company's property. Those
 files are not included here, but some details in this project were learned from
-them: key positions, animation colors and settings, and some key guide entries.
+them: key positions, the numbers that identify each key when changing it,
+animation colors and settings, and some key guide entries.
