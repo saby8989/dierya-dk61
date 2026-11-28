@@ -6,6 +6,17 @@ HTML interface.
 
 This is an unofficial hobby project. It is not affiliated with Dierya.
 
+**[Download the latest release for Windows](https://github.com/saby8989/dierya-dk61/releases/latest)**
+
+![The DK61 Lighting window: lighting modes, an on-screen keyboard and a color picker](docs/screenshot.png)
+
+## Features
+
+- Color every key the same, or give keys their own colors
+- Breathing and rainbow animations that the keyboard runs by itself
+- Save and open your color designs
+- A searchable guide to the `Fn` key combinations
+
 ## Will it work with my keyboard?
 
 It has only been tried on one keyboard:
@@ -22,17 +33,25 @@ reads the model ID first and refuses to change anything if it doesn't match.
 **Use at your own risk.** The keyboard's lighting can't be read back, so the app
 can't back it up, and applying a design replaces the base layer's lighting.
 
+## Getting started
+
+1. Download the `windows.zip` file from the
+   [latest release](https://github.com/saby8989/dierya-dk61/releases/latest).
+2. Extract the whole folder. The exe needs the files beside it.
+3. Connect the keyboard with its USB cable.
+4. Run `DK61 Lighting.exe`.
+
+The app uses Microsoft's WebView2 component, which Windows 11 normally includes.
+The exe is not signed, so Windows may warn you before opening it.
+
 ## Using it
 
-Build the app (see below), or download it from this repo's Releases page once a
-release is published. Connect the keyboard with its USB cable, then run `DK61 Lighting.exe`. Keep the
-exe inside its folder: it needs the files beside it. It uses Microsoft's WebView2
-component, which Windows 11 normally includes. The exe is not signed, so Windows
-may warn you before opening it.
-
 Choose **Static** to select keys and color them, or **Breathing** or **Rainbow**
-for an animation. The keyboard runs animations itself. Click **Apply to
-keyboard**: the lights go off, so press `Fn+]` once to show the result.
+for an animation. In Static mode, click or drag to select keys, `Ctrl`+click to
+add or remove one, and right-click a key to copy its color.
+
+Click **Apply to keyboard**. The lights go off, so **press `Fn+]` once** to show
+the result.
 
 **Key guide** lists the `Fn` combinations. It is not the printed manual (none
 could be found for this version), and each entry says where it comes from.
