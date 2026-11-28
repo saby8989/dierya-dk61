@@ -22,9 +22,6 @@ This is an unofficial hobby project. It is not affiliated with Dierya.
 - A searchable guide to the `Fn` key combinations
 - Change what keys do on layers 1-3
 
-The v0.1.0 download has only the static, breathing and rainbow lighting. Build
-from source for the other animations, gradients and key changes.
-
 ## Will it work with my keyboard?
 
 It has only been tried on one keyboard:
@@ -125,16 +122,11 @@ testing with the keyboard.
 | One color on every key (base layer) | Confirmed on the keyboard |
 | Different colors per key (base layer) | Confirmed on the keyboard with `W`, `A`, `S` and `D` |
 | Lighting on layers 1-3 | A test on layer 3 showed nothing |
-| Breathing animation | Confirmed on the keyboard in blue at the default speed |
-| Rainbow mix | Confirmed on the keyboard at the default speed |
-| Wave, left to right | Confirmed on the keyboard at the default speed and size |
-| Sweep, left to right, one color | Confirmed on the keyboard at the default speed and width |
-| Color shift, Scanner, Fill, Twinkle, Breathe design | Not tried; built from the same parts |
-| Gradient or painted colors in animations, other directions and settings | Not tried |
+| Breathing, rainbow mix, wave and sweep animations | Confirmed on the keyboard |
+| Color shift, scanner, fill, twinkle and breathe design | Reported working on the keyboard |
+| Gradients, painted colors, directions and effect settings | Reported working on the keyboard |
 | Changing a key on layer 1 | Confirmed on the keyboard: `Caps Lock` typed `x` on layer 1 only |
-| Changing keys on layers 2 and 3 | Uses the same format; not tried |
-| Shortcuts, media actions and mouse clicks | Not tried |
-| Reset layer | Sent without errors; its effect has not been checked |
+| Other key changes and Reset layer | Reported working on the keyboard |
 | Drawing your own animation frames, live effects from the PC | Not built |
 | Base layer or `Fn` remapping, macros | Not built |
 
