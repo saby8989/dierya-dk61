@@ -15,7 +15,26 @@ def apply_lighting(colors, layer=p.LAYER_BASE, keyboard_class=Keyboard):
     colors maps LocationCode to (r, g, b). On the base layer the lights stay off
     afterwards until Fn+] is pressed once.
     """
-    payload = lighting.static_payload(colors)    # fail before touching hardware
+    # Building the payload first means bad input fails before touching hardware.
+    _upload(lighting.static_payload(colors), layer, keyboard_class)
+
+
+EFFECTS = ("breathing", "rainbow")
+
+
+def apply_effect(name, rgb=None, keyboard_class=Keyboard):
+    """Replace the base layer with an animation the keyboard runs by itself.
+    Like static colors, it appears after Fn+] is pressed once."""
+    if name == "breathing":
+        payload = lighting.breathing_payload(rgb)
+    elif name == "rainbow":
+        payload = lighting.gradient_payload()
+    else:
+        raise ValueError(f"unknown effect: {name!r}")
+    _upload(payload, p.LAYER_BASE, keyboard_class)
+
+
+def _upload(payload, layer, keyboard_class):
     with keyboard_class() as keyboard:
         info = keyboard.identify()
         if not info["supported"]:

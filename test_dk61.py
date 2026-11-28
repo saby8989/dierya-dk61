@@ -70,6 +70,47 @@ class LightingTests(unittest.TestCase):
         block = lighting.solid_payload((255, 0, 0))[516:]
         self.assertEqual(block, bytes([255, 0, 0, 255]) * 61 + bytes(460))
 
+    def test_blue_breathing_matches_gk6x_byte_for_byte(self):
+        """Built by hand from 'Blue Light Breathing.le' and GK6X's writer: one
+        frame and one breathing param over keys 0-131, Count 20, StayCount 5."""
+        mask = b"\xff" * 16 + b"\x0f" + bytes(5)    # bits 0-131 of 176
+        table = struct.pack("<4i", 512, 1, 538, 1) + b"\xff" * 496
+        frame = bytes([3, 0, 22, 0]) + mask
+        param = bytes([2, 32]) + mask + bytes([0, 0, 255, 0]) + bytes([5, 0, 5, 0])
+        expected = table + frame + param
+        self.assertEqual(len(expected), 570)
+        self.assertEqual(lighting.breathing_payload((0, 0, 255)), expected)
+        self.assertEqual(len(p.build_reports(0x27, 1, expected)), 11)
+
+    def test_gradient_matches_gk6x_file_values(self):
+        payload = lighting.gradient_payload()
+        self.assertEqual(struct.unpack_from("<4i", payload), (512, 1, 538, 6))
+        self.assertEqual(len(payload), 538 + 6 * 32)
+        covered = 0
+        for i in range(6):
+            record = payload[538 + i * 32:570 + i * 32]
+            self.assertEqual(record[:2], bytes([1, 32]))
+            mask = int.from_bytes(record[2:24], "little")
+            self.assertEqual(mask, ((1 << 22) - 1) << (22 * i))
+            covered |= mask
+            self.assertEqual(record[28:], bytes([12, 0, 0, 0]))
+        self.assertEqual(covered, (1 << 132) - 1)
+        self.assertEqual(payload[538 + 32 + 24:538 + 32 + 28], bytes([0, 0, 255, 0]))
+
+    def test_dynamic_repeats_speeds_and_empty_params(self):
+        payload = lighting.dynamic_payload(
+            [(3, [0, 9]), (0, [1])],
+            [(1, [8], (1, 2, 3), 30, 7), (2, [], (9, 9, 9), 20, 5),
+             (0, [0], (4, 5, 6), 0, 0)])
+        self.assertEqual(struct.unpack_from("<4i", payload), (512, 4, 616, 2))
+        self.assertEqual(payload[512:538], payload[538:564])
+        self.assertEqual(payload[516:518], bytes([1, 2]))    # keys 0 and 9
+        rgb, mono = payload[616:648], payload[648:]
+        self.assertEqual(rgb[24:], bytes([1, 2, 3, 0, 12, 0, 0, 0]))
+        self.assertEqual(mono[24:], bytes([4, 5, 6, 0, 0, 0, 0, 0]))
+        with self.assertRaises(ValueError):
+            lighting.dynamic_payload([(1, [176])], [])
+
     def test_parse_color(self):
         self.assertEqual(lighting.parse_color("#FF8000"), (255, 128, 0))
         for bad in ("red", "fff", "ff00001", "ff 0 0"):

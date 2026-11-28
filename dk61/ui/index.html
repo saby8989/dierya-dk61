@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self' file: 'unsafe-eval'; style-src 'self' file:">
+  <title>DK61 Lighting</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="static">
+  <header class="topbar">
+    <h1>DK61 Lighting</h1>
+    <button id="device" class="device" type="button" title="Check the connection again">
+      <span class="dot"></span>
+      <span id="device-text">Looking for your keyboard</span>
+    </button>
+    <div class="files">
+      <button id="guide-open" class="button" type="button">Key guide</button>
+      <button id="open" class="button" type="button">Open design</button>
+      <button id="save" class="button" type="button">Save design</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div id="modes" class="segments modes" role="group" aria-label="Lighting mode">
+      <button type="button" data-mode="static" aria-pressed="true">Static</button>
+      <button type="button" data-mode="breathing" aria-pressed="false">Breathing</button>
+      <button type="button" data-mode="rainbow" aria-pressed="false">Rainbow</button>
+    </div>
+    <div class="board-space">
+      <div class="board">
+        <div id="keys" class="keys" role="group" aria-label="Keyboard keys"></div>
+      </div>
+    </div>
+    <div class="selection">
+      <span id="count" class="count" aria-live="polite"></span>
+      <div id="groups" class="segments">
+        <button type="button" data-select="all">All</button>
+        <button type="button" data-select="none">None</button>
+      </div>
+      <span class="hint">Drag to select. Ctrl+click adds or removes.</span>
+      <span id="effect-note" class="effect-note" hidden></span>
+    </div>
+  </main>
+
+  <section class="studio" aria-label="Color">
+    <div class="picker">
+      <div id="shade" class="shade" role="slider" tabindex="0" aria-label="Saturation and brightness">
+        <span id="shade-handle" class="handle"></span>
+      </div>
+      <div id="hue" class="hue" role="slider" tabindex="0" aria-label="Hue" aria-valuemin="0" aria-valuemax="360">
+        <span id="hue-handle" class="handle"></span>
+      </div>
+    </div>
+
+    <div class="values">
+      <h2>Color</h2>
+      <div class="hexrow">
+        <span id="chip" class="chip"></span>
+        <label class="hexfield">
+          <span aria-hidden="true">#</span>
+          <input id="hex" type="text" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Hex color">
+        </label>
+      </div>
+      <div id="swatches" class="swatches"></div>
+    </div>
+
+    <div class="fills">
+      <h2>Quick actions</h2>
+      <button id="rainbow" class="button wide" type="button">
+        <span class="spectrum"></span>Still rainbow across keys
+      </button>
+      <button id="off" class="button wide" type="button">Turn off selected keys</button>
+    </div>
+  </section>
+
+  <footer class="applybar">
+    <p id="status" class="status" role="status"></p>
+    <span id="pending" class="pending" hidden>Not on the keyboard yet</span>
+    <button id="apply" class="apply" type="button">Apply to keyboard</button>
+  </footer>
+
+  <dialog id="guide" class="guide" aria-labelledby="guide-title">
+    <div class="guide-head">
+      <h2 id="guide-title">Key guide</h2>
+      <input id="guide-search" type="search" placeholder="Search, for example brightness" aria-label="Search the key guide" autocomplete="off" spellcheck="false">
+      <button id="guide-close" class="button" type="button">Close</button>
+    </div>
+    <div class="guide-body">
+      <p id="guide-note" class="guide-note"></p>
+      <div id="guide-sections" class="guide-sections"></div>
+      <p id="guide-empty" class="guide-note" hidden>Nothing matches that search.</p>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -30,3 +30,18 @@ def keys():
 
 
 KEY_COUNT = sum(len(row) for row in ROWS)
+
+
+def _where(test):
+    return [location for location, label, *_ in keys() if test(label)]
+
+
+# Quick selections offered by the window.
+GROUPS = {
+    "WASD": _where(lambda s: s in ("W", "A", "S", "D")),
+    "Letters": _where(lambda s: len(s) == 1 and s.isalpha()),
+    "Numbers": _where(lambda s: len(s) == 1 and s.isdigit()),
+    "Modifiers": _where(lambda s: s in (
+        "Tab", "Caps", "Shift", "Ctrl", "Win", "Alt", "Menu", "Fn", "Enter",
+        "Backspace", "Esc")),
+}

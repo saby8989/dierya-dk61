@@ -17,7 +17,11 @@ def save(path, colors):
 
 def load(path):
     """Return {location: (r, g, b)} for every key. Raises ValueError if invalid."""
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    return parse(json.loads(Path(path).read_text(encoding="utf-8")))
+
+
+def parse(data):
+    """Validate design data. Keys it does not mention are off."""
     try:
         entries = data["keys"].items()
         loaded = {int(k): lighting.parse_color(v) for k, v in entries}

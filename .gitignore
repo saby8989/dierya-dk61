@@ -1,3 +1,8 @@
+# Project environment and build output
+.venv/
+build/
+dist/
+
 # Python's generated files
 __pycache__/
 *.pyc
